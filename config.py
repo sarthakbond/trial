@@ -28,9 +28,17 @@ FACE_CONFIDENCE_MIN = 0.80          # Minimum face detection confidence
 # === Video Processing ===
 VIDEO_SAMPLE_FPS = 2                # Frames per second to sample
 
-# === Deepfake Detection ===
+# === Deepfake Detection (MesoNet — video deepfakes) ===
 DEEPFAKE_MODEL_PATH = os.path.join(MODELS_DIR, "Meso4_DF.h5")
 DEEPFAKE_THRESHOLD = 0.5            # Above this = classified as fake
+
+# AI Image Detector Settings
+AI_DETECTOR_MODEL = 'dima806/deepfake_vs_real_image_detection'
+AI_DETECTOR_THRESHOLD = 0.5         # Above this = classified as AI-generated
+
+# === FAISS Index ===
+FAISS_INDEX_PATH = os.path.join(STORAGE_DIR, "faiss_index.bin")
+FAISS_ID_MAP_PATH = os.path.join(STORAGE_DIR, "faiss_id_map.json")
 
 # === Create directories on import ===
 for _dir in [STORAGE_DIR, REGISTERED_FACES_DIR, EMBEDDINGS_DIR,

@@ -38,3 +38,8 @@ referrences/
 *.pt
 *.onnx
 *.weights
+
+# Database and Vector Search
+*.db
+*.index
+db/*.json
