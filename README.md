@@ -1,25 +1,73 @@
-# NARI-SHIELD: Project Setup & Deepfake Detection
+# SWARAKSHA: Phase 1 Identity Matching
 
-NARI-SHIELD is an AI-powered system designed to protect users by identifying manipulated videos and deepfakes. This repository tracks the core progress made so far during Milestone 1.
+This repository contains the Python-only identity prototype for SWARAKSHA. Given several reference photos of one person and a candidate image, it generates DeepFace ArcFace embeddings and reports whether the person is likely present.
 
-## Operations Performed So Far
+## Scope
 
-### 1. Project Initialization & Architecture Setup
-- Created the core project structure (`core/`, `storage/`, `models/`, `api/`).
-- Configured a centralized `config.py` for managing model paths, API settings, and storage configurations.
-- Defined the initial API endpoints and models using FastAPI and Pydantic (`api/main.py`, `api/models.py`).
+- Included: multi-angle face registration, image comparison, cosine similarity, and tests.
+- Not included yet: Streamlit, video processing, deepfake classification, FAISS, APIs, or databases.
 
-### 2. Deepfake Detector Integration (MesoNet)
-- Investigated and tested multiple Deepfake detection models.
-- **Implemented MesoNet (Meso4):** Successfully migrated our deepfake detection pipeline to MesoNet (`core/detector.py`).
-- **Why MesoNet?** MesoNet specializes in detecting face-swaps and video splices by examining compression artifacts and digital seams, making it highly effective for identifying deepfake videos (our primary threat model).
-- The pipeline correctly handles face cropping, 256x256 resizing, normalization, and Meso4 tensor inference.
+## Phase 1: Compare Two Images
 
-### 3. AI Image Detector Testing (Bombek1 / SigLIP2 + DINOv2)
-- Tested the state-of-the-art `Bombek1/ai-image-detector-siglip-dinov2` ensemble model to see how well it detects modern AI-generated static images (like those from Midjourney/Flux).
-- **Findings:** The model correctly identified one highly-realistic AI image but incorrectly classified others (such as identical high-res uploads) as real.
-- **Conclusion:** Static AI image detection remains highly inconsistent with current diffusion models. As a result, NARI-SHIELD will remain focused on **video manipulation** and **identity matching** rather than purely static generative art detection.
+Install the Python dependencies from this directory in a Python 3.10-3.12 environment:
 
-## Next Steps (Milestone 1)
-- **FAISS Identity Matcher:** Implement `core/matcher.py` to extract facial embeddings using DeepFace/ArcFace and compare them against trusted identities using FAISS.
-- **Video Processing Pipeline:** Build `core/video_processor.py` to coordinate frame extraction, deepfake scanning, and identity verification across a video stream.
+```bash
+python -m pip install -r requirements.txt
+```
+
+Then compare a registered person's reference photo with a test image:
+
+```bash
+python compare_images.py person_A.jpg test_face.jpg
+```
+
+The first run downloads the DeepFace ArcFace and RetinaFace model weights. The command prints:
+
+```text
+Verified: True
+Similarity: 92.00%
+```
+
+The default cosine-similarity match threshold is `0.55` and can be changed for experiments:
+
+```bash
+python compare_images.py person_A.jpg test_face.jpg --threshold 0.60
+```
+
+This is an identity check only. It does not determine whether an image or video is real, AI-generated, or manipulated. The next implementation step is to save the registered embedding and scan sampled video frames against it.
+
+## Multiple Reference Angles
+
+Use several clear photos of the same person, ideally with different angles and lighting:
+
+```text
+reference_faces/
+	front.jpg
+	left.jpg
+	right.jpg
+	slight_left.jpg
+	slight_right.jpg
+```
+
+Create one reusable profile:
+
+```bash
+python register_person.py reference_faces registered_faces/person_A.npz
+```
+
+Compare any random image against every reference angle:
+
+```bash
+python compare_to_person.py registered_faces/person_A.npz random_image.jpg
+```
+
+The result uses the strongest reference score:
+
+```text
+Person A detected: True
+Confidence: 92.00%
+Best reference: left.jpg
+```
+
+This is intentionally a first prototype. It requires one detectable face in each reference photo and in the candidate image. A high score is identity evidence, not proof of authenticity or consent. For video, the same profile will be applied to sampled frames, recording the timestamp whenever a frame crosses the threshold.
+

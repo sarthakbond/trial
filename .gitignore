@@ -21,6 +21,17 @@ Thumbs.db
 # Storage / Temp files
 storage/
 *.log
+registered_faces/*.npz
+reference_faces/
+referrences/
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.bmp
+
+# Keep source code and documentation images explicit if needed.
+!README.md
 
 # PyTorch / Models
 *.pth
