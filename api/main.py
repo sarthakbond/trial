@@ -287,20 +287,10 @@ async def scan_image(file: UploadFile = File(...)):
         person = db.get_person(best["person_id"])
         person_name = person["name"] if person else best["person_id"]
 
-        # Identity matched! Now crop the face and run AI detection.
-        x, y, w, h = area.get('x', 0), area.get('y', 0), area.get('w', 0), area.get('h', 0)
-
-        # Add some padding around the crop for better AI detection
-        pad = int(max(w, h) * 0.2)
-        img_h, img_w = img.shape[:2]
-        x1 = max(0, x - pad)
-        y1 = max(0, y - pad)
-        x2 = min(img_w, x + w + pad)
-        y2 = min(img_h, y + h + pad)
-        face_crop = img[y1:y2, x1:x2]
-
-        # Run AI detector on the face crop
-        ai_result = ai_detector.analyze(face_crop)
+        # Identity matched! Now run AI detection on the FULL image.
+        # (Running on just a tight face crop removes global context and causes false positives 
+        # on real photos with smartphone HDR/processing).
+        ai_result = ai_detector.analyze(img)
 
         if ai_result["is_ai"]:
             any_blocked = True
